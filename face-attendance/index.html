@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Biometric Face Attendance System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="glass-bg"></div>
+
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-user-shield logo-icon"></i>
+                <h2>AI <span>Attendance</span></h2>
+            </div>
+
+            <!-- Stats Section -->
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-icon purple"><i class="fa-solid fa-users"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-label">Enrolled</span>
+                        <h3 id="stat-enrolled">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon green"><i class="fa-solid fa-user-check"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-label">Present</span>
+                        <h3 id="stat-present">0</h3>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon red"><i class="fa-solid fa-user-xmark"></i></div>
+                    <div class="stat-details">
+                        <span class="stat-label">Absent</span>
+                        <h3 id="stat-absent">0</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Registration Form -->
+            <div class="card registration-card">
+                <h3><i class="fa-solid fa-user-plus"></i> Student Registration</h3>
+                <p class="section-desc">Register a new student by entering details and capturing their face biometric data.</p>
+                <form id="enrollment-form">
+                    <div class="input-group">
+                        <label for="student-name">Full Name</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text" id="student-name" placeholder="John Doe" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label for="student-id">Roll Number / ID</label>
+                        <div class="input-wrapper">
+                            <i class="fa-regular fa-id-card"></i>
+                            <input type="text" id="student-id" placeholder="CS-2026-101" required>
+                        </div>
+                    </div>
+                    <button type="submit" id="btn-enroll" class="btn btn-primary" disabled>
+                        <i class="fa-solid fa-camera"></i> Scan & Register Face
+                    </button>
+                </form>
+            </div>
+            
+            <!-- System Controls -->
+            <div class="card controls-card">
+                <h3><i class="fa-solid fa-gears"></i> System Controls</h3>
+                <div class="switch-group">
+                    <label class="switch-label">
+                        <span>Webcam Feed Control</span>
+                        <small>Turn camera hardware ON or OFF</small>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="camera-toggle" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="switch-group">
+                    <label class="switch-label">
+                        <span>Real-Time Attendance Mode</span>
+                        <small>Continuously scan and mark logs</small>
+                    </label>
+                    <label class="switch">
+                        <input type="checkbox" id="mode-attendance" checked>
+                        <span class="slider round"></span>
+                    </label>
+                </div>
+                <div class="btn-group">
+                    <button id="btn-export" class="btn btn-secondary"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+                    <button id="btn-clear" class="btn btn-danger-outline"><i class="fa-solid fa-trash-can"></i> Reset DB</button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Workspace -->
+        <main class="main-content">
+            <!-- Header bar -->
+            <header class="top-bar">
+                <div class="system-status-indicator">
+                    <span class="status-pulse" id="status-pulse"></span>
+                    <span class="status-text" id="status-text">Initializing AI Models...</span>
+                </div>
+                <div class="time-display" id="time-display">
+                    00:00:00 PM
+                </div>
+            </header>
+
+            <div class="workspace-grid">
+                <!-- Webcam viewport card -->
+                <div class="camera-card">
+                    <div class="scanner-container">
+                        <div class="scan-overlay">
+                            <div class="scan-laser"></div>
+                            <div class="scan-corners">
+                                <div class="corner top-left"></div>
+                                <div class="corner top-right"></div>
+                                <div class="corner bottom-left"></div>
+                                <div class="corner bottom-right"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Webcam Feed -->
+                        <video id="webcam" autoplay muted playsinline></video>
+                        
+                        <!-- Canvas overlay for bounding boxes & landmarks -->
+                        <canvas id="overlay"></canvas>
+
+                        <!-- Feedback Overlay message -->
+                        <div id="camera-feedback" class="camera-feedback show">
+                            <div class="feedback-loader"></div>
+                            <p>Loading Biometric Core...</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Logs / Panel -->
+                <div class="card logs-card">
+                    <div class="logs-header">
+                        <h3><i class="fa-solid fa-list-check"></i> Today's Attendance Log</h3>
+                        <span class="log-count" id="log-count">0 recorded</span>
+                    </div>
+                    <div class="table-container">
+                        <table class="logs-table">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Roll/ID</th>
+                                    <th>Timestamp</th>
+                                    <th>Match Score</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logs-tbody">
+                                <tr class="empty-row">
+                                    <td colspan="5">No attendance logs captured yet. Toggle Attendance mode above.</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- face-api.js Library (IIFE Bundle containing TFJS) -->
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <!-- Custom Application Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
